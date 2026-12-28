@@ -2,7 +2,7 @@
 
 > 日期：2026-12-28  
 > 规格基线：[spec/README.md](../spec/README.md)（v1.0）  
-> 状态：首版核心流程已实现；真实 MySQL 自动化测试全部通过；仍在等待远程 Git 仓库首次推送与 GitHub Actions 实际运行。
+> 状态：首版核心流程已实现；真实 MySQL 自动化测试全部通过；GitHub Actions 已实际运行成功。
 
 ## 1. 环境
 
@@ -90,7 +90,15 @@ E2E_OK date=2027-01-27 ticketNo=1b79c227-44eb-4331-bea2-372f0451dadd url=http://
 
 测试后应用进程已停止，8080 端口已释放。
 
-## 4. 规格追踪与覆盖
+## 4. GitHub Actions
+
+- 工作流：[.github/workflows/ci.yml](../.github/workflows/ci.yml)，在 push 与 pull_request 时运行 `mvn -B verify`，使用 MySQL 8 服务容器并上传 surefire 报告。
+- 远程仓库：<https://github.com/jianhuahe235/Replica12306>。
+- 首次实际运行：工作流 `CI`，run ID `52292626872`，提交 `aed1ef04f346c049ed60c951631a2ea287012882`，事件 `push`，状态 `completed`，结论 `success`。
+- 运行链接：<https://github.com/jianhuahe235/Replica12306/actions/runs/52292626872>。
+- 查询到的 test job 所有步骤（环境启动、MySQL 容器、Maven 测试、报告上传）均为 `success`。
+
+## 5. 规格追踪与覆盖
 
 - 对 [spec/06-test-cases.md](../spec/06-test-cases.md) 中 109 条候选 TC：
   - **63 条**已在测试源码中被引用（测试类注释、`@DisplayName` 或脚本注释），对应测试全部通过；
@@ -98,17 +106,15 @@ E2E_OK date=2027-01-27 ticketNo=1b79c227-44eb-4331-bea2-372f0451dadd url=http://
 - 50 条已确认行为规则（QRY/INV/ORD/FARE/TMO/IDM）均有至少一个自动化测试覆盖。
 - 规格依据和中文注释写在每个源码、配置、SQL、脚本文件头；测试文件和脚本使用 `TC-*` 编号和 `spec/*.md` 章节号追溯。
 
-## 5. 已知缺口
+## 6. 已知缺口
 
 - 剩余 46 条候选用例尚未自动化，主要涉及更多并发排列、边界夹具、版本冲突注入的正向重试、清理版本冲突和网页超时释放的 E2E 场景。
-- GitHub Actions 工作流已配置，但尚未设置远程仓库、首次 push，因此尚未在 GitHub 上实际执行 CI。
 - E2E 脚本不在 Maven/CI 中自动执行；它需要运行中的应用、本机 Chrome 和本地安装的 `playwright-core`。
 - 在本机真实调度器测试中，取消发生时间没有单独落库，测试用“检测到 CANCELLED 时的数据库时间 − expiresAt ≤ 5 秒”作为保守上界；实现上到期后最大延迟要求由自动清理事务与测试共同约束。
 
-## 6. 复现
+## 7. 复现
 
 1. 按根目录 [README.md](../README.md) 创建数据库、账号和 `.local/db.env`；
 2. 执行 `powershell -ExecutionPolicy Bypass -File scripts\test.ps1` 或手动 `mvn -B clean verify`；
 3. 如需浏览器验证，启动应用后按根 README 的 E2E 小节运行脚本；
-4. 在提供远程仓库并完成首次推送后，将 GitHub Actions 的实际运行链接和结果补充到本报告。
-
+4. 推送到远程仓库后，在 GitHub Actions 页面查看最新 CI 运行；当前远程仓库已可触发该工作流。

@@ -2,7 +2,7 @@
 
 > 版本：v1.0（规格基线，已确认）  
 > 更新日期：2026-12-28  
-> 当前阶段：**首版核心闭环已实现，真实 MySQL 自动化测试已通过；远程仓库与 GitHub Actions 首次实际运行尚未完成**
+> 当前阶段：**首版核心闭环已实现，真实 MySQL 自动化测试与 GitHub Actions 均已通过**
 >
 > 实现与运行证据见根目录 [README.md](../README.md) 和 [docs/verification-report.md](../docs/verification-report.md)。
 
@@ -68,7 +68,7 @@ Replica12306 是一个学习型项目：用 Java 后端实现 12306 的核心业
 - [x] 实现查询、下单占库存、模拟支付出票、到期自动取消释放库存与最小网页
 - [x] 运行真实 MySQL 测试和浏览器端到端快速验证（48 个自动化测试通过；详见验证报告）
 - [ ] 自动化台账中尚未被测试源码引用的 46 条候选用例
-- [ ] 配置远程 Git 仓库并在 GitHub Actions 上首次运行 CI
+- [x] 配置远程 Git 仓库并在 GitHub Actions 上首次运行 CI（run 52292626872，success）
 
 ## 版本记录
 

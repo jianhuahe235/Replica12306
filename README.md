@@ -99,7 +99,7 @@ node scripts\e2e-smoke.cjs
 
 GitHub Actions 工作流在推送或拉取请求时执行 `mvn -B verify`，使用 MySQL 8 服务容器并上传 surefire 报告。CI 测试凭据是工作流内临时虚构值，不是真实环境密码。
 
-本机目前只初始化了本地 Git 仓库，**尚未配置远程仓库和推送**；因此工作流还没有在 GitHub 上实际运行。提供远程仓库地址并完成首次推送后，需要把实际 CI 结果补进验证报告。
+远程仓库为 [jianhuahe235/Replica12306](https://github.com/jianhuahe235/Replica12306)。2026-12-28 首次推送提交 `aed1ef0` 后，GitHub Actions 实际运行成功：工作流 `CI`、run `52292626872`，test job 的真实 MySQL 测试与 surefire 报告上传步骤均为 `success`。[查看该次运行](https://github.com/jianhuahe235/Replica12306/actions/runs/52292626872)。
 
 ## 目录
 
@@ -112,4 +112,3 @@ scripts                         本地测试、启动、浏览器 E2E 脚本
 spec/                            v1.0 规格基线与测试台账
 docs/verification-report.md      实际测试和 E2E 证据
 ```
-
