@@ -1,0 +1,49 @@
+# 规格依据：
+# - spec/10-concurrency-and-test-design.md §7.2、§9（首版启用 CI，平台 GitHub Actions；
+#   CI 中启动 MySQL 8 服务容器，执行 Maven 真实测试）
+# - spec/05-test-strategy.md TST-002、TST-005（真实 MySQL、测试独立）
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          # 仅用于 CI 的临时测试凭据，不是任何真实环境的密码。
+          MYSQL_DATABASE: replica12306_test
+          MYSQL_USER: replica12306_test_user
+          MYSQL_PASSWORD: ci_test_password
+          MYSQL_ROOT_PASSWORD: ci_root_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -u root -pci_root_password"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      REPLICA_TEST_DB_URL: jdbc:mysql://127.0.0.1:3306/replica12306_test?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia%2FShanghai&useSSL=false&allowPublicKeyRetrieval=true
+      REPLICA_TEST_DB_USERNAME: replica12306_test_user
+      REPLICA_TEST_DB_PASSWORD: ci_test_password
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+      - name: Run real-MySQL tests
+        run: mvn -B verify
+      - name: Upload surefire reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: target/surefire-reports/
+          retention-days: 7

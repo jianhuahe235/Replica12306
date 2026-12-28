@@ -1,0 +1,16 @@
+# 测试专用配置。
+# 规格依据：
+# - spec/05-test-strategy.md §2、TST-002 ~ TST-005（真实 MySQL，不使用 H2/mock）
+# - spec/10-concurrency-and-test-design.md §7.1（replica12306_test 与专用测试账号）
+# - spec/04-order-spec.md TMO-003（测试 TTL 可覆盖为短值）
+spring:
+  datasource:
+    url: ${REPLICA_TEST_DB_URL:jdbc:mysql://127.0.0.1:3306/replica12306_test?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia%2FShanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${REPLICA_TEST_DB_USERNAME:replica12306_test_user}
+    password: ${REPLICA_TEST_DB_PASSWORD:}
+
+app:
+  cleanup:
+    enabled: false
+  order:
+    ttl: 30s

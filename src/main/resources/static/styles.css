@@ -1,0 +1,247 @@
+/*
+ * 规格依据：
+ * - spec/09-api-and-web-spec.md §6（最小原生静态网页，无前端框架、无构建）
+ * - spec/01-scope-and-domain.md SCP-001（最小网页，不做复杂界面）
+ * 样式只服务查询、确认、订单详情三块视图的可读性。
+ */
+:root {
+    --bg: #f4f6f8;
+    --card: #ffffff;
+    --text: #1f2933;
+    --muted: #66788a;
+    --border: #d9e2ec;
+    --primary: #1769aa;
+    --primary-dark: #0f4e80;
+    --error: #b42318;
+    --ok: #1d6b45;
+    --warn: #9a6700;
+    --radius: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.55;
+}
+
+.page-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: flex-end;
+    padding: 24px clamp(16px, 4vw, 48px);
+    background: #0f2a43;
+    color: #fff;
+}
+
+.page-header h1 {
+    margin: 0 0 4px;
+    font-size: 1.6rem;
+}
+
+.page-header p {
+    margin: 0;
+}
+
+.demo-note {
+    color: #c8d8e8;
+    font-size: 0.9rem;
+}
+
+.page {
+    width: min(960px, calc(100% - 32px));
+    margin: 22px auto 48px;
+}
+
+.view {
+    display: grid;
+    gap: 18px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+.card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: clamp(16px, 3vw, 24px);
+    box-shadow: 0 2px 8px rgba(15, 42, 67, 0.05);
+}
+
+.card h2 {
+    margin-top: 0;
+    font-size: 1.15rem;
+}
+
+.query-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+}
+
+.query-form label {
+    display: grid;
+    gap: 5px;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+select, input[type="date"] {
+    min-width: 130px;
+    min-height: 38px;
+    padding: 6px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--text);
+    font: inherit;
+}
+
+button {
+    min-height: 38px;
+    padding: 7px 16px;
+    border-radius: 6px;
+    font: inherit;
+    cursor: pointer;
+}
+
+button:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.primary {
+    border: 1px solid var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+.primary:hover:not(:disabled) {
+    background: var(--primary-dark);
+}
+
+.secondary {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+
+.results, .orders-list {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.train-result, .order-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.train-result h3, .order-item h3 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+}
+
+.meta {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.seat-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 0;
+    border-top: 1px dashed var(--border);
+}
+
+.seat-price {
+    font-weight: 700;
+}
+
+.detail-grid {
+    display: grid;
+    grid-template-columns: minmax(75px, 110px) 1fr;
+    gap: 9px 16px;
+    margin: 0 0 14px;
+}
+
+.detail-grid dt {
+    color: var(--muted);
+}
+
+.detail-grid dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.status-badge {
+    font-weight: 700;
+}
+
+.hint {
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.error {
+    margin: 12px 0;
+    padding: 10px 12px;
+    border: 1px solid #f4b6ae;
+    border-radius: 6px;
+    background: #fff2f0;
+    color: var(--error);
+}
+
+.empty {
+    margin: 0;
+    padding: 16px 0;
+    color: var(--muted);
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 14px;
+}
+
+@media (max-width: 620px) {
+    .query-form {
+        align-items: stretch;
+    }
+
+    .query-form label, .query-form button {
+        width: 100%;
+    }
+
+    .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 2px;
+    }
+
+    .detail-grid dd {
+        margin-bottom: 9px;
+    }
+}

@@ -1,0 +1,138 @@
+<!--
+  规格依据：
+  - spec/09-api-and-web-spec.md §6（三块主流程视图：查询、订单确认、订单详情/支付结果）
+  - spec/09-api-and-web-spec.md §6.1（Spring Boot 托管静态资源；无框架、无 Node 构建、无 WebSocket）
+  - spec/09-api-and-web-spec.md §6.2（查询视图包含“我的订单”区块，手动刷新）
+  本文件只包含静态结构；所有订单数据通过 /api 接口获取。
+-->
+<!doctype html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Replica12306 学习版</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="page-header">
+    <div>
+        <h1>Replica12306</h1>
+        <p>学习型 12306 核心流程：查询 → 下单占库存 → 模拟支付出票 → 到期释放</p>
+    </div>
+    <p class="demo-note">预置演示用户：demo_user · 演示乘车人：演示乘客</p>
+</header>
+
+<main class="page">
+    <!-- 查询视图：余票查询条件、结果与“我的订单”入口（09 §6.2、§6.3）。 -->
+    <section id="query-view" class="view">
+        <section class="card">
+            <h2>余票查询</h2>
+            <form id="query-form" class="query-form">
+                <label>上车站
+                    <select id="query-from" required>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </label>
+                <label>下车站
+                    <select id="query-to" required>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C" selected>C</option>
+                        <option value="D">D</option>
+                    </select>
+                </label>
+                <label>上车站发车日期
+                    <input id="query-date" type="date" required>
+                </label>
+                <button id="query-submit" type="submit" class="primary">查询</button>
+            </form>
+            <p id="query-error" class="error" role="alert" hidden></p>
+            <div id="query-results" class="results" aria-live="polite"></div>
+        </section>
+
+        <section class="card">
+            <div class="section-heading">
+                <h2>我的订单</h2>
+                <button id="refresh-orders" type="button" class="secondary">刷新订单</button>
+            </div>
+            <p id="orders-error" class="error" role="alert" hidden></p>
+            <div id="orders-list" class="orders-list" aria-live="polite"></div>
+        </section>
+    </section>
+
+    <!-- 订单确认视图：用户点击“确认下单”之前不产生订单（09 §6.3、IDM-004）。 -->
+    <section id="confirm-view" class="view" hidden>
+        <section class="card">
+            <h2>确认订单</h2>
+            <dl class="detail-grid">
+                <dt>车次</dt><dd id="confirm-train"></dd>
+                <dt>运行日</dt><dd id="confirm-run-date"></dd>
+                <dt>行程</dt><dd id="confirm-route"></dd>
+                <dt>发车</dt><dd id="confirm-departure"></dd>
+                <dt>到达</dt><dd id="confirm-arrival"></dd>
+                <dt>席别</dt><dd id="confirm-seat"></dd>
+                <dt>乘车人</dt><dd>演示乘客</dd>
+                <dt>单价</dt><dd id="confirm-price"></dd>
+                <dt>数量</dt><dd>1</dd>
+                <dt>金额</dt><dd id="confirm-amount"></dd>
+            </dl>
+            <p class="hint">首版一单一张票，乘车人固定为预置的虚构演示乘车人；页面不收集证件信息。</p>
+            <p id="confirm-error" class="error" role="alert" hidden></p>
+            <div class="actions">
+                <button id="confirm-submit" type="button" class="primary">确认下单</button>
+                <button id="confirm-back" type="button" class="secondary">返回查询</button>
+            </div>
+        </section>
+    </section>
+
+    <!-- 订单详情/支付结果视图：支付成功后复用本视图展示票面（09 §6.4）。 -->
+    <section id="detail-view" class="view" hidden>
+        <section class="card">
+            <div class="section-heading">
+                <h2>订单详情</h2>
+                <button id="refresh-order" type="button" class="secondary">刷新状态</button>
+            </div>
+            <p id="detail-error" class="error" role="alert" hidden></p>
+            <dl class="detail-grid">
+                <dt>订单号</dt><dd id="detail-id"></dd>
+                <dt>状态</dt><dd id="detail-status" class="status-badge"></dd>
+                <dt>车次</dt><dd id="detail-train"></dd>
+                <dt>运行日</dt><dd id="detail-run-date"></dd>
+                <dt>行程</dt><dd id="detail-route"></dd>
+                <dt>发车</dt><dd id="detail-departure"></dd>
+                <dt>到达</dt><dd id="detail-arrival"></dd>
+                <dt>席别</dt><dd id="detail-seat"></dd>
+                <dt>乘车人</dt><dd id="detail-passenger"></dd>
+                <dt>单价</dt><dd id="detail-price"></dd>
+                <dt>金额</dt><dd id="detail-amount"></dd>
+                <dt>创建时间</dt><dd id="detail-created"></dd>
+                <dt>支付截止</dt><dd id="detail-expires"></dd>
+            </dl>
+            <div class="actions">
+                <button id="pay-button" type="button" class="primary" hidden>立即支付</button>
+                <button id="detail-back" type="button" class="secondary">返回查询</button>
+            </div>
+        </section>
+
+        <section id="ticket-section" class="card" hidden>
+            <h2>电子票</h2>
+            <dl class="detail-grid">
+                <dt>票号</dt><dd id="ticket-no"></dd>
+                <dt>出票时间</dt><dd id="ticket-issued"></dd>
+                <dt>车次</dt><dd id="ticket-train"></dd>
+                <dt>行程</dt><dd id="ticket-route"></dd>
+                <dt>席别</dt><dd id="ticket-seat"></dd>
+                <dt>乘车人</dt><dd id="ticket-passenger"></dd>
+                <dt>金额</dt><dd id="ticket-amount"></dd>
+            </dl>
+            <p class="hint">票面只到席别，不包含具体座位号或证件号。</p>
+        </section>
+    </section>
+</main>
+
+<script src="/app.js"></script>
+</body>
+</html>

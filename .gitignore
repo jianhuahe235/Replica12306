@@ -1,0 +1,10 @@
+# 本地构建与 IDE 文件不入库。
+# 规格依据：spec/10-concurrency-and-test-design.md §7.1（专用测试库，本地凭据不入库）。
+target/
+.local/
+.idea/
+.junie/
+.vscode/
+*.iml
+*.log
+# .local/ 保存本机数据库凭据与构建辅助信息，禁止提交。

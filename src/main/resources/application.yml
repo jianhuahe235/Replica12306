@@ -1,0 +1,50 @@
+# 规格依据：
+# - spec/01-scope-and-domain.md §3（技术基线）、§5 DOM-003（Asia/Shanghai）
+# - spec/04-order-spec.md §8 TMO-003 ~ TMO-005（TTL 与清理配置）
+# - spec/09-api-and-web-spec.md §2（JSON、时区、严格字段校验）
+# - spec/10-concurrency-and-test-design.md §4 ~ §7（幂等保留期、重试参数、SQL 初始化与测试）
+spring:
+  application:
+    name: replica12306
+  datasource:
+    url: ${REPLICA_DB_URL:jdbc:mysql://127.0.0.1:3306/replica12306?useUnicode=true&characterEncoding=utf8&connectionTimeZone=Asia%2FShanghai&useSSL=false&allowPublicKeyRetrieval=true}
+    username: ${REPLICA_DB_USERNAME:replica12306_app_user}
+    password: ${REPLICA_DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 20
+  sql:
+    init:
+      mode: always
+      encoding: UTF-8
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/seed.sql
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+    serialization:
+      write-dates-as-timestamps: false
+
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+
+app:
+  time-zone: Asia/Shanghai
+  order:
+    ttl: 15m
+    cleanup-interval: 1s
+  cleanup:
+    enabled: true
+  idempotency:
+    retention: 24h
+  tx:
+    max-attempts: 5
+    base-backoff: 20ms
+    timeout: 5s
+
+server:
+  port: ${SERVER_PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
